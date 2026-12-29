@@ -1,6 +1,14 @@
-# TRACTIAN recruitment challenge.
+# Tractian challenge
 
-This document aims to record some analyses made and decisions taken throughout the development of the project.
+Flutter app I made in June 2024 for Tractian's recruitment challenge. It shows the locations, assets and components of three units (Jaguar, Tobias and Apex) as a tree. You can search by name and filter by energy sensors or critical status, and the parents of whatever matches stay on the screen.
+
+The data comes from two JSON files per unit, one with locations and one with assets. The tree is built from them in [home_bloc.dart](lib/bloc/home_bloc.dart), and state is handled with RxDart streams.
+
+To run it: `flutter pub get` and `flutter run --profile`. It was written for Dart 2, so newer Flutter versions may need some changes.
+
+The rest of this file is what I tested and why I chose each option. In short: the tree starts closed, the shaders are precompiled and the JSON is parsed with `compute`.
+
+## Expanded or closed tree
 
 To check the performance difference between different approaches in the app development, I used Flutter DevTools.
 
@@ -8,7 +16,7 @@ One of the points analyzed was whether to initialize the ExpansionTiles (widgets
 
 The tests were conducted in profile mode to ensure greater accuracy, and at least three tests were performed for each situation to ensure this accuracy.
 
-Expanded ExpansionTiles Initially
+### Starting expanded
 At the application startup:
 
 ![image](https://github.com/MiltonBueno/Tractian-Challenge-App/assets/83652168/34250e0b-92f0-4b8a-af3e-244bc693cc58)
@@ -23,7 +31,7 @@ Scrolling to location 1, where there are several "sublocations" within other "su
 
 It is not possible to test closing and opening of the ExpansionTiles after Location 1. However, testing both in tobias and jaguar, the performance was quite similar, not creating Janks.
 
-Initially Closed ExpansionTiles
+### Starting closed
 At the application startup:
 
 ![image](https://github.com/MiltonBueno/Tractian-Challenge-App/assets/83652168/0dcb1aae-e7c5-4012-8eb2-74caa5c39021)
@@ -58,7 +66,7 @@ It was possible to observe a pattern; the janks occur at the moment of the Expan
 
 ![image](https://github.com/MiltonBueno/Tractian-Challenge-App/assets/83652168/c1091075-ed7a-455c-b832-b0cc2c6d20b4)
 
-For the sake of compilation, when initializing the ExpansionTiles expanded, and performing the shader pre-compilation, it is noticeable that there are still many janks, but there is an impression of being slightly more fluid for the user:
+For comparison, when initializing the ExpansionTiles expanded, and performing the shader pre-compilation, it is noticeable that there are still many janks, but there is an impression of being slightly more fluid for the user:
 
 ![image](https://github.com/MiltonBueno/Tractian-Challenge-App/assets/83652168/f0c7b7eb-6a4f-4e54-a128-be636ec472b6)
 
@@ -66,9 +74,9 @@ For the sake of compilation, when initializing the ExpansionTiles expanded, and 
 Therefore, the decision for the project was to initialize the ExpansionTiles closed and pre-compile the shaders.
 
 
-## Now conducting some tests using multithreading through compute.
+## Using compute
 
-Both codes are in the HomeBloc file, but the one without the use of 'comput' is commented out.
+Both codes are in the HomeBloc file, but the one without 'compute' is commented out.
 
 Without the use of compute:
 
@@ -90,12 +98,8 @@ https://github.com/MiltonBueno/Tractian-Challenge-App/assets/83652168/e9a0364e-1
 It was possible to notice some subtle differences trying to perform the same routine in the app.
 The conclusion is that, although it is largely imperceptible to the user the difference between using compute or not, compute still offers some minor advantages, perceived through Flutter DevTools, therefore being my choice for the project.
 
-## Testing responsiveness on different screen sizes, including tablets:
+## Phone and tablet
 
 <img src="https://github.com/MiltonBueno/Tractian-Challenge-App/assets/83652168/fe570332-e297-4924-89be-a4f22df06f5b" width="300" height="400">
 
 <img src="https://github.com/MiltonBueno/Tractian-Challenge-App/assets/83652168/687b2d1b-5c95-4dfd-ad3a-598f08ed5380" width="200" height="400">
-
-
-
-
